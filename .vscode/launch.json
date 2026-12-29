@@ -1,0 +1,13 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "wasmine",
+      "request": "launch",
+      "name": "WasmMine: debug_min",
+      "program": "${workspaceFolder}/build/fixtures/debug_min.wasm",
+      "entry": "debug_answer",
+      "sourceRoot": "${workspaceFolder}/tests/fixtures"
+    }
+  ]
+}

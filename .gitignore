@@ -53,3 +53,39 @@ dkms.conf
 
 # debug information files
 *.dwo
+
+# CMake and local build trees
+/build*/
+CMakeCache.txt
+CMakeFiles/
+cmake_install.cmake
+compile_commands.json
+build.ninja
+.ninja_deps
+.ninja_log
+
+# Test and runtime logs
+*.log
+*.trace
+
+# Python test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+
+# VS Code extension packaging
+tools/vscode-wasmine/node_modules/
+tools/vscode-wasmine/*.vsix
+tools/vscode-wasmine/dist/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Temporary and operating-system files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+*~

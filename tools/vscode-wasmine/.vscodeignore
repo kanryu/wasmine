@@ -1,0 +1,12 @@
+.git/**
+.vscode/**
+node_modules/**
+*.wasm
+*.obj
+*.o
+*.a
+build/**
+build-dap/**
+build-dap2/**
+build-no-stdio/**
+tests/**
