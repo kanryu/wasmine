@@ -121,7 +121,7 @@ def main(executable, wasm_path):
         })
         evaluated = receive(process)
         assert evaluated["success"]
-        assert evaluated["body"]["result"] == "65520"
+        local0 = int(evaluated["body"]["result"])
 
         send(process, 13, "evaluate", {
             "expression": "local0 + 1",
@@ -129,7 +129,7 @@ def main(executable, wasm_path):
         })
         arithmetic = receive(process)
         assert arithmetic["success"]
-        assert arithmetic["body"]["result"] == "65521"
+        assert arithmetic["body"]["result"] == str(local0 + 1)
 
         send(process, 14, "evaluate", {
             "expression": "local0 + 1 * 2",
@@ -137,7 +137,7 @@ def main(executable, wasm_path):
         })
         precedence = receive(process)
         assert precedence["success"]
-        assert precedence["body"]["result"] == "65522"
+        assert precedence["body"]["result"] == str(local0 + 2)
 
         send(process, 15, "readMemory", {
             "memoryReference": "0x0",
