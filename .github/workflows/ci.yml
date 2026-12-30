@@ -1,0 +1,88 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build:
+    name: Build (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Install Linux build tools
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install --yes cmake ninja-build clang
+
+      - name: Configure core build
+        run: cmake -S . -B build -G Ninja -DWASMINE_ENABLE_RSP=ON
+
+      - name: Build core and RSP
+        run: cmake --build build --parallel
+
+      - name: Configure DAP build
+        run: cmake -S . -B build-dap2 -G Ninja -DWASMINE_ENABLE_DAP=ON
+
+      - name: Build DAP adapter
+        run: cmake --build build-dap2 --parallel
+
+      - name: Configure no-stdio build
+        run: cmake -S . -B build-no-stdio -G Ninja -DWASMINE_NO_STDIO=ON
+
+      - name: Build no-stdio core
+        run: cmake --build build-no-stdio --parallel
+
+      - name: Build with the POSIX Makefile
+        if: runner.os == 'Linux'
+        run: make clean all
+
+      - name: Build Wasm fixtures
+        if: runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euxo pipefail
+          mkdir -p build/fixtures
+          clang --target=wasm32 -g -O0 -nostdlib -Wl,--no-entry \
+            -Wl,--export=debug_answer -o build/fixtures/debug_min.wasm \
+            tests/fixtures/debug_min.c
+          clang --target=wasm32 -g -O0 -nostdlib -Wl,--no-entry \
+            -Wl,--export=struct_answer -o build/fixtures/debug_struct.wasm \
+            tests/fixtures/debug_struct.c
+          clang --target=wasm32 -g -O0 -nostdlib -Wl,--no-entry \
+            -Wl,--export=nested_answer -o build/fixtures/debug_nested.wasm \
+            tests/fixtures/debug_nested.c
+          clang --target=wasm32 -g -O0 -nostdlib -Wl,--no-entry \
+            -Wl,--export=pointer_answer -o build/fixtures/debug_pointer.wasm \
+            tests/fixtures/debug_pointer.c
+          clang --target=wasm32 -g -O0 -nostdlib -Wl,--no-entry \
+            -Wl,--export=array_answer -o build/fixtures/debug_array.wasm \
+            tests/fixtures/debug_array.c
+          clang --target=wasm32 -g -O0 -nostdlib -Wl,--no-entry \
+            -Wl,--export=pointer_struct_answer \
+            -o build/fixtures/debug_pointer_struct.wasm \
+            tests/fixtures/debug_pointer_struct.c
+
+      - name: Run DAP and CLI regression tests
+        if: runner.os == 'Linux'
+        run: |
+          set -euxo pipefail
+          python3 tests/test_dap.py build-dap2/wasmine build/fixtures/debug_min.wasm
+          python3 tests/test_dap_memory.py build-dap2/wasmine
+          python3 tests/test_dap_struct_values.py build-dap2/wasmine build/fixtures/debug_struct.wasm
+          python3 tests/test_dap_nested.py build-dap2/wasmine build/fixtures/debug_nested.wasm
+          python3 tests/test_dap_pointer_struct.py build-dap2/wasmine build/fixtures/debug_pointer_struct.wasm
+          python3 tests/test_dap_array.py build-dap2/wasmine build/fixtures/debug_array.wasm
+          python3 tests/test_wasmine_dbg.py build-dap2/wasmine build/fixtures/debug_struct.wasm
+
+      - name: Run RSP regression test
+        if: runner.os == 'Linux'
+        run: python3 tests/test_rsp.py build-dap2/wasmine build/fixtures/debug_min.wasm

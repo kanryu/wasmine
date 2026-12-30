@@ -1,5 +1,6 @@
 # wasmine
 
+
 `wasmine` is a simple and intentionally small WebAssembly runtime written in
 portable C11. It provides a lightweight way to execute a Wasm process inside
 an application without depending on a large compiler or runtime framework.
@@ -70,6 +71,13 @@ cmake --build build-no-stdio
 The `WASMINE_NO_STDIO` configuration is useful for hosts that provide Wasm
 bytes through their own storage or for freestanding and embedded integrations.
 
+## Continuous integration
+
+GitHub Actions builds the core, RSP, and DAP configurations on Ubuntu and
+macOS. The Linux job also builds the POSIX Makefile target, compiles the DWARF
+fixtures with Clang, and runs the DAP, RSP, and command-line debugger smoke
+tests.
+
 ## VS Code debugging
 
 Build the DAP configuration, install `tools/vscode-wasmine` as a local VS Code
@@ -93,6 +101,31 @@ The expected smoke-test flow is:
 
 See [docs/VSCODE_DAP.md](docs/VSCODE_DAP.md) for installation instructions,
 the supported DAP requests, and the complete smoke-test procedure.
+
+## Command-line debugging
+
+`tools/wasmine_dbg.py` provides a small GDB/LLDB-like command line frontend
+that uses the existing DAP server as its backend. It requires only the Python
+standard library and keeps the DAP transport separate from the command REPL.
+
+```sh
+python tools/wasmine_dbg.py build-dap2/wasmine \
+    build/fixtures/debug_struct.wasm \
+    --entry struct_answer \
+    --source-root tests/fixtures
+```
+
+The available commands include `b file:line`, `run`, `continue`, `next`,
+`step`, `finish`, `bt`, `info locals`, `p expression`, and `x/Nxb address`.
+The frontend also accepts commands from standard input, which makes it suitable
+for shell scripts and regression tests:
+
+```sh
+printf 'b debug_struct.c:9\nr\nc\nbt\ninfo locals\np point.x\nx/8xb 0xfff8\nq\n' |
+    python tools/wasmine_dbg.py build-dap2/wasmine \
+        build/fixtures/debug_struct.wasm --entry struct_answer \
+        --source-root tests/fixtures
+```
 
 ## RSP debugging
 
