@@ -10,7 +10,9 @@ BUILD_DIR := build
 CORE_SRCS := \
     src/core/decoder.c \
     src/core/module.c \
-    src/core/interpreter.c
+    src/core/interpreter.c \
+    src/core/debug_info.c \
+    src/core/debug_line.c
 
 PAL_SRCS := src/pal/pal_posix.c
 RSP_SRCS := \
